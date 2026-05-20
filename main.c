@@ -11,12 +11,16 @@
 #include <time.h>
 #include <stdbool.h>
 
+#define Velocity 5
 #define Radius 50
 #define ScreenSize 500
+
 struct Circle{
     int xPos;
     int yPos;
     int radius;
+    int xVel;
+    int yVel;
 };
 
 int RandomCoordinate(){
@@ -24,14 +28,34 @@ int RandomCoordinate(){
 }
 
 struct Circle CreateRandomCircle(){
-    struct Circle circle = {RandomCoordinate(), RandomCoordinate(), Radius}; 
+    struct Circle circle = {RandomCoordinate(), RandomCoordinate(), Radius, Velocity  % 3, Velocity % 3}; 
     return circle; 
 }
 
 bool DetectCollisionTwoCircles(struct Circle* cir1, struct Circle* cir2){
     int xDelta = (cir2->xPos - cir1->xPos) *  (cir2->xPos - cir1->xPos);
     int yDelta = (cir2->yPos - cir1->yPos) *  (cir2->yPos - cir1->yPos);
+    printf("X: %d, Y: %d, Radius: %d\n", cir1->xPos, cir1->yPos, cir1->radius);
+    printf("X: %d, Y: %d, Radius: %d\n", cir2->xPos, cir2->yPos, cir2->radius);
     return (cir1->radius + cir2->radius) * (cir1->radius + cir2->radius) > xDelta + yDelta; 
+}
+
+void MoveCircle(struct Circle* circle){
+    circle->xPos += circle->xVel;
+    circle->yPos += circle->yVel;
+    if(circle->xPos - circle->radius <= 0 || circle->xPos + circle->radius >= ScreenSize){
+        circle->xVel = -circle->xVel;
+    }
+    if(circle->yPos - circle->radius <= 0 || circle->yPos + circle->radius >= ScreenSize){
+        circle->yVel = -circle->yVel;
+    }
+}
+
+void HandleCircleCollision(struct Circle* cir1, struct Circle* cir2){
+        cir1->xVel = -cir1->xVel;
+        cir1->yVel = -cir1->yVel;
+        cir2->xVel = -cir2->xVel;
+        cir2->yVel = -cir2->yVel;
 }
 
 int main() {
@@ -43,13 +67,6 @@ int main() {
     SDL_Event event;
     struct Circle cir1 = CreateRandomCircle();
     struct Circle cir2 = CreateRandomCircle();
-    printf("X: %d, Y: %d, Radius: %d\n", cir1.xPos, cir1.yPos, cir1.radius);
-    printf("X: %d, Y: %d, Radius: %d\n", cir2.xPos, cir2.yPos, cir2.radius);
-    if(DetectCollisionTwoCircles(&cir1, &cir2)){
-        printf("Er is detectie gedetecteerd\n\n");
-    }else{
-        printf("Er is geen detectie gedetecteerd\n\n");
-    }
     while (running)
     {
         while (SDL_PollEvent(&event))
@@ -59,6 +76,15 @@ int main() {
         }
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
+        MoveCircle(&cir1);
+        MoveCircle(&cir2);
+        if(DetectCollisionTwoCircles(&cir1, &cir2)){
+            printf("Er is detectie gedetecteerd\n\n");
+            HandleCircleCollision(&cir1, &cir2);
+        }else{
+            printf("Er is geen detectie gedetecteerd\n\n");
+        }
+
         filledCircleRGBA(renderer, cir1.xPos, cir1.yPos, cir1.radius,  250, 80, 0, 255);
         filledCircleRGBA(renderer, cir2.xPos, cir2.yPos, cir2.radius,  250, 80, 0, 255);
         //filledCircleRGBA(renderer, 250, 250, 80, 0, 0, 255, 255);
