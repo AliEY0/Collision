@@ -1,8 +1,9 @@
 #pragma once
 
+#include <stdio.h>
 #include <stdbool.h>
-#define Velocity 5
-#define Radius 50
+#define Velocity 2
+#define Radius 10
 #define ScreenSize 500
 
 struct Circle{

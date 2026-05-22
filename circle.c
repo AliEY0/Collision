@@ -9,29 +9,41 @@ struct Circle *GenerateCircles(int n){
 }
 
 int RandomCoordinate(){
-    return (rand() % 250 + 50);
+    return (rand() % 250 + Radius);
 }
 
 struct Circle CreateRandomCircle(){
-    struct Circle circle = {RandomCoordinate(), RandomCoordinate(), Radius, Velocity  % 3, Velocity % 3};
+    struct Circle circle = {RandomCoordinate(), RandomCoordinate(), Radius, Velocity, Velocity};
     return circle;
 }
 
 bool DetectCollisionTwoCircles(struct Circle* cir1, struct Circle* cir2){
     int xDelta = (cir2->xPos - cir1->xPos) *  (cir2->xPos - cir1->xPos);
     int yDelta = (cir2->yPos - cir1->yPos) *  (cir2->yPos - cir1->yPos);
-    printf("X: %d, Y: %d, Radius: %d\n", cir1->xPos, cir1->yPos, cir1->radius);
-    printf("X: %d, Y: %d, Radius: %d\n", cir2->xPos, cir2->yPos, cir2->radius);
+    //printf("X: %d, Y: %d, Radius: %d\n", cir1->xPos, cir1->yPos, cir1->radius);
+    //printf("X: %d, Y: %d, Radius: %d\n", cir2->xPos, cir2->yPos, cir2->radius);
     return (cir1->radius + cir2->radius) * (cir1->radius + cir2->radius) > xDelta + yDelta; 
 }
 
 void MoveCircle(struct Circle* circle){
     circle->xPos += circle->xVel;
     circle->yPos += circle->yVel;
-    if(circle->xPos - circle->radius <= 0 || circle->xPos + circle->radius >= ScreenSize){
+
+    if(circle->xPos - circle->radius < 0){
+        circle->xPos = circle->radius;
         circle->xVel = -circle->xVel;
     }
-    if(circle->yPos - circle->radius <= 0 || circle->yPos + circle->radius >= ScreenSize){
+    else if(circle->xPos + circle->radius > ScreenSize){
+        circle->xPos = ScreenSize - circle->radius;
+        circle->xVel = -circle->xVel;
+    }
+
+    if(circle->yPos - circle->radius < 0){
+        circle->yPos = circle->radius;
+        circle->yVel = -circle->yVel;
+    }
+    else if(circle->yPos + circle->radius > ScreenSize){
+        circle->yPos = ScreenSize - circle->radius;
         circle->yVel = -circle->yVel;
     }
 }

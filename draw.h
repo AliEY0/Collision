@@ -8,4 +8,4 @@
 #include <SDL2/SDL_video.h>
 #include <SDL2/SDL2_gfxPrimitives.h>
 
-void draw(struct Circle circles[], int n);
+void draw(struct Circle *circles, int n);

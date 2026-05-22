@@ -21,7 +21,7 @@ void draw(struct Circle *circles, int n){
         for(int i = 0; i < n; i++){
             for(int j = i + 1; j < n; j++){
                 if(DetectCollisionTwoCircles(&circles[i], &circles[j])){
-                    printf("Er is collisie gedetecteerd\n\n");
+                    //printf("Er is collisie gedetecteerd\n\n");
                     LineSizeBetweenCircles(&circles[i], &circles[j]);
                 }
             }
